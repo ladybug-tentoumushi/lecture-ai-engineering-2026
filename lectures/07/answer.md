@@ -65,41 +65,45 @@ Releasing state lock. This may take a few moments...
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-  --filter-pattern '?"Using model" ?"Bedrock response" ?REPORT'
-2026-12-01T11:41:25.867000+00:00 2026/12/01/[$LATEST]4494bb55de2a4fc18fdf0b5f1f60481c Using model: us.amazon.nova-lite-v1:0
-2026-12-01T11:41:26.562000+00:00 2026/12/01/[$LATEST]4494bb55de2a4fc18fdf0b5f1f60481c Bedrock response: {"output": {"message": {"content": [{"text": "Hello! How can I assist you today? If you have any questions or need help with something, feel free to let me know."}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 2, "outputTokens": 28, "totalTokens": 30, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+Bedrock response: {"output": {"message": {"content": [{"text": "クラウドとは、主にインターネットを通じて、リモートサーバー上でデータやアプリケーションを管理・提供するサービスや技術を指します。クラウドコンピューティングとも呼ばれ、以下のような特徴があります：\n\n1. **オンデマンドの自己サービス**：\n    ユーザーは、必要なコンピューティングリソース（サーバー、ストレージ、ソフトウェアなど）をインターネットを通じて、必要な時に必要な分だけ利用できます。\n\n2. **広範なネットワークアクセス**：\n    クラウドサービスは、様々なデバイス（スマートフォン、タブレット、ラップトップなど）を通じて、ネットワークからアクセス可能です。\n\n3. **リソースのプーリング**：\n    プロバイダーは、複数のユーザーの要求をサポートするために、計算リソースをプールし、効率的に利用します。ユーザーは、自分専用のリソースを所有しているわけではなく、共有リソースを利用します。\n\n4. **ラピッド・プロビジョニング**：\n    リソースは、通常、自動化されたプロセスを通じて、ほぼ瞬時に提供され、ユーザーは迅速に拡張や縮小が可能です。\n\n5. **メトリクスとモニタリング**：\n    クラウドプロバイダーは、リソースの使用状況を継続的に監視し、透明性を提供します。ユーザーは、使用状況を追跡し、コストを管理できます。\n\nクラウドは主に以下の3つのサービスモデルで提供されています：\n\n1. **IaaS（Infrastructure as a Service）**：\n    仮想化されたコンピューティングリソース（サーバー、ストレージ、ネットワークなど）を提供します。ユーザーは、オペレーティングシステムやアプリケーションを自分で管理します。\n\n2. **PaaS（Platform as a Service）**：\n    アプリケーション開発やデプロイメントのためのプラットフォームと環境を提供します。開発者は、プラットフォーム自体を管理する必要なく、アプリケーションに集中できます。\n\n3. **SaaS（Software as a Service）**：\n    アプリケーション自体をサブスクリプションベースで提供します。ユーザーは、アプリケーションを使用するためのインフラストラクチャやソフトウェアを管理する必要がありません（例：Google Workspace、Microsoft 365など）。\n\nクラウドは、柔軟性、コスト削減、スケーラビリティ、そして迅速なイノベーションを"}], "role": "assistant"}}, "stopReason": "max_tokens", "usage": {"inputTokens": 8, "outputTokens": 512, "totalTokens": 520, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：コードの変化の出力について、GitHubにも同様の機能があるが、どのように変更前と変更後を確認しているのか知りたい（生成AIが発展する前からこのような機能があるためAIではない気がします）
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：発展1 
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+動作：確認済
+公開範囲：ログイン制限
+構成：AWSの各リソースを確認して記録
+月額試算：入力8、出力512トークン
+- AI ツールを使った箇所と、自分で確かめた範囲：短い質問をなげ、そのログを確認
+- 気づき・疑問：CloudWatch Logsを確認することで、利用したモデル、トークン数、実行時間、メモリ使用量を把握できることが分かった。回答の終了理由（stopReason）が「max_tokens」であったことから、最大出力トークン数に到達して回答が途中で終了したことが分かった。初期化時間が記録されており、コールドスタートが発生していたことを確認した。
 
 ### 実装 の記録
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
+- 変更したところと理由：maxtoken 512 -> 1024
+- plan の差分（最後の行と、変わるリソース）："stopReason"が"max_tokens"から"end_turn"になった
+- 変更の前後の結果（同じ質問での違い）：最大トークン数が512の時は回答が途中で切れていたが、1024に変更することで最後まで回答を得ることができた
+- 戻し方と、戻した結果：index.py の maxTokens を1024から512に戻す
 
 ### 発展1 の記録
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
+- 接続先と、使ったモデル：gemini-3.5-flash-lite
+- API の仕様（認証・リクエストとレスポンスの形）：認証にはHTTPヘッダーの x-goog-api-key を使用した。リクエストは contents、parts、generationConfig を使用するJSON形式とした。また、会話履歴の assistant を model に変換した。レスポンスは candidates から回答本文を、usageMetadata からトークン数を取得した。
+- API キーの渡し方：APIキーをSecrets Managerに保存し、Lambdaの環境変数にはシークレットのARNを設定し、Lambdaの実行ロールにAPIキーの取得権限を付与
 - 観測した失敗と、その原因・修正の根拠：
 - 動作の結果（Lambda のログなど）：
+2026-12-03T07:25:59.255000+00:00 2026/12/03/[$LATEST]34cc417752fd4279a33439674b6f67b0 Gemini usageMetadata: {"promptTokenCount": 6, "candidatesTokenCount": 460, "totalTokenCount": 466, "promptTokensDetails": [{"modality": "TEXT", "tokenCount": 6}], "serviceTier": "standard"}
+2026-12-03T07:25:59.272000+00:00 2026/12/03/[$LATEST]34cc417752fd4279a33439674b6f67b0 REPORT RequestId: f8fbb4dc-52f0-40d0-ad55-3d798078764b        Duration: 4521.27 ms    Billed Duration: 4866 ms   Memory Size: 128 MB      Max Memory Used: 91 MB  Init Duration: 344.23 ms
 - 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
 
 ### 発展2 の記録
